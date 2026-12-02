@@ -26,8 +26,14 @@ Zweite Sitzung (02.12.2026, Cloud-Container ohne SZ und ohne Pi):
 - `SZ Pi package`: Die ersten zwei Läufe brachen nach zwei Minuten in
   `libdjinterop` ab (GCC 14 auf arm64, `-Wstringop-overflow` in dessen
   `date.h`, dort mit `-Werror`). Der Workflow setzt jetzt
-  `CXXFLAGS=-Wno-error=stringop-overflow`. Der Lauf danach kam über diese
-  Stelle hinaus; ob er ein Paket liefert, war beim Schreiben noch offen.
+  `CXXFLAGS=-Wno-error=stringop-overflow`. Damit baut Bite DJ auf dem
+  arm64-Runner durch (18 Minuten ohne ccache). Der Paketschritt scheiterte
+  danach an einer fehlenden `CHANGELOG.md`, die
+  `packaging/CPackDebInstall.cmake` erwartet; der Workflow legt sie jetzt aus
+  `git log` an. Unter x86_64 liefert `cpack -G DEB` damit ein Paket `mixxx`
+  mit `/usr/bin/mixxx` und dem SZ-Mapping. Offen: ob der arm64-Lauf jetzt ein
+  Paket liefert, und ob sich dessen Abhängigkeit `fonts-ubuntu` auf
+  Raspberry Pi OS auflösen lässt.
 - Mapping-Check ohne Controller (`sz/tools/`, siehe „Mapping"): Das
   SZ-Mapping spricht in Bite DJ 1.0-6 kein unbekanntes Control an und wirft
   keinen Skriptfehler, mit zwei und mit vier Decks.

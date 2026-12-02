@@ -11,6 +11,10 @@ on:
   push:
     branches:
       - sz
+    # Reine Doku-Änderungen bauen kein neues Paket (und brechen keinen
+    # laufenden Build ab).
+    paths-ignore:
+      - "**.md"
   workflow_dispatch:
 
 concurrency:
@@ -89,6 +93,11 @@ jobs:
 
       - name: "ccache-Statistik"
         run: ccache --show-stats
+
+      - name: "CHANGELOG.md für das Packskript"
+        # packaging/CPackDebInstall.cmake macht aus CHANGELOG.md die NEWS des
+        # Pakets und bricht ohne die Datei ab. Bite DJ hat sie nicht mehr.
+        run: test -f CHANGELOG.md || git log -30 --format='- %s' > CHANGELOG.md
 
       - name: "Paket bauen"
         run: |
