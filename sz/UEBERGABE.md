@@ -30,10 +30,13 @@ Zweite Sitzung (02.12.2026, Cloud-Container ohne SZ und ohne Pi):
   arm64-Runner durch (18 Minuten ohne ccache). Der Paketschritt scheiterte
   danach an einer fehlenden `CHANGELOG.md`, die
   `packaging/CPackDebInstall.cmake` erwartet; der Workflow legt sie jetzt aus
-  `git log` an. Unter x86_64 liefert `cpack -G DEB` damit ein Paket `mixxx`
-  mit `/usr/bin/mixxx` und dem SZ-Mapping. Offen: ob der arm64-Lauf jetzt ein
-  Paket liefert, und ob sich dessen Abhängigkeit `fonts-ubuntu` auf
-  Raspberry Pi OS auflösen lässt.
+  `git log` an. Seit Commit `ce1165e` ist der Lauf grün (20 Minuten) und
+  liefert das Artefakt `bitedj-sz-arm64-deb` mit `mixxx-<commit>-aarch64.deb`
+  (Paketname `mixxx`, Version 2.5.6-1, arm64, 53 MB; GitHub hebt Artefakte 90
+  Tage auf). Den Inhalt habe ich nur am x86_64-Paket aus demselben Stand
+  nachgesehen: `/usr/bin/mixxx` und das SZ-Mapping sind drin. Offen: die
+  Installation auf dem Pi, darunter ob sich die Abhängigkeit `fonts-ubuntu`
+  auf Raspberry Pi OS auflösen lässt.
 - Mapping-Check ohne Controller (`sz/tools/`, siehe „Mapping"): Das
   SZ-Mapping spricht in Bite DJ 1.0-6 kein unbekanntes Control an und wirft
   keinen Skriptfehler, mit zwei und mit vier Decks.
@@ -47,6 +50,11 @@ Noch nie gelaufen:
 
 ## Nächste Schritte
 
+Die Schritte 1 bis 5 setzen den PC-Test unter CachyOS voraus, der vorerst
+gestrichen ist. Als Nächstes kommt deshalb Schritt 7; die Schritte 3 bis 5
+(SZ prüfen, Bite DJ mit dem SZ starten, vier Deck-Ausgänge) laufen dann
+sinngemäß auf dem Pi.
+
 1. **CachyOS, Kernel:** `linux-cachyos-rc` und `linux-cachyos-rc-headers`
    installieren, davon booten, `uname -r` muss 7.4 zeigen.
 2. **Bauen:** `sz/scripts/cachyos.sh deps` und `build`. Fehler beheben, das
@@ -59,7 +67,7 @@ Noch nie gelaufen:
    entsteht die Aufgabenliste für Arbeitspaket 1.
 5. **Vier Deck-Ausgänge** (Arbeitspaket 2, siehe unten „Audio-Routing"). Erst
    mit ALSA direkt, dann PipeWire dagegen messen.
-6. **CI:** arm64-Paket grün bekommen.
+6. **CI:** erledigt, das arm64-Paket baut (siehe „Wo wir stehen").
 7. **Pi (kommt Freitag, 04.12.):** Raspberry Pi OS 64-bit mit Desktop, SSH,
    5-GHz-WLAN, Hostname, wayvnc. Dann `install.sh` aus ddj-sz-linux-audio, das
    `.deb` aus der CI, Rekordbox-Stick in einen blauen USB-3-Port, Bedienung per
