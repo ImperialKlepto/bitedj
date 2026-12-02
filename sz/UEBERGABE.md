@@ -15,6 +15,13 @@ Erledigt:
 - SZ-Mapping „hardware mixer" unverändert nach `res/controllers/` übernommen.
 - `sz/scripts/cachyos.sh`, `sz/README.md`, CI-Workflow für das arm64-Paket.
 
+Zweite Sitzung (02.12.2026, Cloud-Container ohne SZ und ohne Pi):
+
+- Taktsprung auf Shift + Jog im SZ-Mapping, siehe „Mapping".
+- Build unter Ubuntu 24.04 x86_64 begonnen (Konfiguration wie `tests.yml`),
+  Ergebnis steht noch aus. `libkeyfinder` und `libdjinterop` lädt CMake beim
+  Bauen von GitHub; ohne Netz müssen sie vorab bereitliegen.
+
 Noch nie gelaufen, also als Erstes zu prüfen:
 
 - `sz/scripts/cachyos.sh build` wurde auf keinem Rechner ausgeführt.
@@ -85,6 +92,13 @@ Neu in der ersten Sitzung entschieden:
 | arm64-Build | über GitHub Actions im Fork, keine lokale Cross-Toolchain |
 | Audio-Reihenfolge | erst ALSA direkt als Basislinie, dann PipeWire dagegen messen |
 
+In der zweiten Sitzung entschieden (02.12.2026):
+
+| Thema | Entscheidung |
+|---|---|
+| PC-Test | CachyOS ist vorerst gestrichen (Marc arbeitet unter Windows). Der erste Test am Gerät ist der Pi am 04.12. Die Schritte 1 bis 4 unten gelten nur, falls der PC-Test doch noch kommt. |
+| Shift + Jog | Taktsprung wie der Skip-Modus bei Serato: immer 4 Beats, unabhängig von der Beatjump-Größe der Pads, Weiterdrehen springt Takt für Takt, das Deck läuft weiter. Ersetzt das schnelle Suchen auf Shift + Jog. |
+
 ## Kernel und SZ (geprüft am 02.12.2026)
 
 - Der Patch aus ddj-sz-linux-audio ist im Hauptkernel: Commit `eccc0dc233c8`
@@ -152,6 +166,31 @@ Neu in der ersten Sitzung entschieden:
   Geräte-ID und sonst über den Namen.
 - Für Arbeitspaket 1 fehlen: Umschalten der drei Ansichten, Memory Cues,
   Hotcues A–P statt 8.
+- Taktsprung auf Shift + Jog ist eingebaut (`barJumpFromJog`, Optionen
+  `shiftJogBarJump…` oben im Skript). Er nutzt `[ChannelN],beatjump`, das um
+  exakte Beats springt, ohne das Deck anzuhalten; in einem aktiven Loop
+  verschiebt die Engine stattdessen den Loop. Shift-Touch (Note `0x67`) startet
+  kein Scratch mehr. Geprüft nur die Logik mit nachgebauter Engine:
+  `node sz/tests/barjump_test.js res/controllers/Pioneer-DDJ-SZ-hwmixer-scripts.js`.
+  Offen: ob 256 Ticks pro Sprung am SZ passen (Annahme 2048 Ticks pro
+  Umdrehung aus dem Mapping) und ob der Sprung auf dem Pi ohne hörbaren Ruck
+  läuft.
+
+**Cues und Beatgrid**
+
+- Hotcues und Memory Cues teilen sich die `hotcue_N_*`-Controls in zwei Bänken
+  (`src/track/cueinfo.h`): Hotcues A–P auf den Plätzen 0–15, Memory Cues auf
+  16–25 (10 Stück). `NUM_HOT_CUES` ist 37.
+- `CueControl` hat eigene Memory-Cue-Funktionen (Setzen, Löschen, Vor, Zurück;
+  `src/engine/controls/cuecontrol.h`). Die Control-Namen dazu sind noch nicht
+  nachgesehen (offen).
+- Die GRID-Seite der Skin (`res/skins/BiteDJ/templates/grid_deck_page.xml`)
+  bietet Verschieben, Schneller/Langsamer, Verdoppeln/Halbieren, Downbeat und
+  Rückgängig.
+- Rekordbox-Grids sind schreibgeschützt (README zu 1.0-4): Pro Track wird auf
+  der GRID-Seite zwischen RB und BITE gewählt, bearbeitet wird nur das
+  BITE-Grid. Offen: ob das BITE-Grid beim Umschalten vom Rekordbox-Grid
+  ausgeht.
 
 **Audio-Routing**
 

@@ -21,10 +21,13 @@ Deckshark-Versionen ohne große Konflikte einmischen lassen.
 ## Was `sz` bisher gegenüber `main` ändert
 
 - `res/controllers/Pioneer DDJ-SZ (hardware mixer).midi.xml` und
-  `Pioneer-DDJ-SZ-hwmixer-scripts.js`: unverändert übernommen aus
+  `Pioneer-DDJ-SZ-hwmixer-scripts.js`: übernommen aus
   [ddj-sz-linux-audio](https://github.com/hailthekid/ddj-sz-linux-audio)
   (Hanh Kieu, GPL-2.0-or-later, abgeleitet vom DDJ-SX-Mapping von DJMaxergy).
-- `sz/`: diese Anleitung, die Übergabe und Skripte.
+  Einzige Änderung daran bisher: Shift + Jogwheel springt taktweise (4 Beats)
+  statt schnell zu suchen, einstellbar über `shiftJogBarJump…` oben im Skript.
+- `sz/`: diese Anleitung, die Übergabe, Skripte und Tests
+  (`sz/tests/barjump_test.js`, läuft mit Node ohne Bite DJ).
 - `CLAUDE.md`: Arbeitsregeln für Claude Code.
 - `.github/workflows/sz-pi-package.yml`: baut das arm64-Paket für den Pi.
 

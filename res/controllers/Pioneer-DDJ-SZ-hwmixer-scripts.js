@@ -98,6 +98,18 @@ PioneerDDJSX.jogwheelSensitivity = 1;
 // Set to 1 to disable jogwheel sensitivity increase when holding shift (default: 10).
 PioneerDDJSX.jogwheelShiftMultiplier = 10;
 
+// DDJ-SZ Standalone: If true, shift + jogwheel skips through the track in whole bars instead
+// of the fast pitch bend / search above (like the skip mode of Serato DJ). The deck keeps
+// playing and stays on the beat, so a synced track can be moved by a bar after the fact.
+// The skip is always shiftJogBarJumpBeats long, whatever the beat jump size of the pads is.
+PioneerDDJSX.shiftJogBarJump = true;
+// Length of one skip in beats (default: 4, one bar).
+PioneerDDJSX.shiftJogBarJumpBeats = 4;
+// Jogwheel ticks for one skip; a full turn has 2048 ticks (default: 256, an eighth of a turn).
+PioneerDDJSX.shiftJogBarJumpTicks = 256;
+// A turn that pauses for longer than this starts counting from zero again [ms] (default: 300).
+PioneerDDJSX.shiftJogBarJumpTimeout = 300;
+
 // If true, vu meters twinkle if AutoDJ is enabled (default: true).
 PioneerDDJSX.twinkleVumeterAutodjOn = true;
 // If true, selected track will be added to AutoDJ queue-top on pressing shift + rotary selector,
@@ -2125,6 +2137,10 @@ PioneerDDJSX.jogRingTick = function(channel, control, value, status, group) {
 };
 
 PioneerDDJSX.jogRingTickShift = function(channel, control, value, status, group) {
+    if (PioneerDDJSX.shiftJogBarJump) {
+        PioneerDDJSX.barJumpFromJog(group, PioneerDDJSX.getJogWheelDelta(value));
+        return;
+    }
     PioneerDDJSX.pitchBendFromJog(
         group,
         PioneerDDJSX.getJogWheelDelta(value) * PioneerDDJSX.jogwheelShiftMultiplier
@@ -2165,6 +2181,8 @@ PioneerDDJSX.jogPlatterTickShift = function(channel, control, value, status, gro
 
     if (PioneerDDJSX.scratchMode[deck] && engine.isScratching(deck + 1)) {
         engine.scratchTick(deck + 1, PioneerDDJSX.getJogWheelDelta(value));
+    } else if (PioneerDDJSX.shiftJogBarJump) {
+        PioneerDDJSX.barJumpFromJog(group, PioneerDDJSX.getJogWheelDelta(value));
     } else {
         PioneerDDJSX.pitchBendFromJog(
             group,
@@ -2175,6 +2193,12 @@ PioneerDDJSX.jogPlatterTickShift = function(channel, control, value, status, gro
 
 PioneerDDJSX.jogTouch = function(channel, control, value, status, group) {
     var deck = PioneerDDJSX.channelGroups[group];
+
+    // Touching the platter with shift held (note 0x67) must not grab the record,
+    // or the bar skip would stop the deck. Releasing still ends a running scratch.
+    if (PioneerDDJSX.shiftJogBarJump && control === 0x67 && value) {
+        return;
+    }
 
     if (PioneerDDJSX.scratchMode[deck]) {
         if (value) {
@@ -2202,6 +2226,31 @@ PioneerDDJSX.toggleScratch = function(channel, control, value, status, group) {
 
 PioneerDDJSX.triggerVinylLed = function(deck) {
     PioneerDDJSX.nonPadLedControl(deck, PioneerDDJSX.nonPadLeds.vinyl, PioneerDDJSX.scratchMode[deck]);
+};
+
+// Collects jogwheel ticks per deck and skips whole bars with the engine's beat jump,
+// which seeks by exact beats without stopping the deck.
+PioneerDDJSX.barJumpTicks = [0, 0, 0, 0];
+PioneerDDJSX.barJumpLastTick = [0, 0, 0, 0];
+
+PioneerDDJSX.barJumpFromJog = function(group, movement) {
+    var deck = PioneerDDJSX.channelGroups[group],
+        now = Date.now(),
+        ticksPerJump = PioneerDDJSX.shiftJogBarJumpTicks,
+        jumps = 0;
+
+    if (now - PioneerDDJSX.barJumpLastTick[deck] > PioneerDDJSX.shiftJogBarJumpTimeout) {
+        PioneerDDJSX.barJumpTicks[deck] = 0;
+    }
+    PioneerDDJSX.barJumpLastTick[deck] = now;
+    PioneerDDJSX.barJumpTicks[deck] += movement;
+
+    // Math.trunc rounds towards zero, so both directions need the same amount of turning.
+    jumps = Math.trunc(PioneerDDJSX.barJumpTicks[deck] / ticksPerJump);
+    if (jumps !== 0) {
+        PioneerDDJSX.barJumpTicks[deck] -= jumps * ticksPerJump;
+        engine.setValue(group, "beatjump", jumps * PioneerDDJSX.shiftJogBarJumpBeats);
+    }
 };
 
 PioneerDDJSX.pitchBendFromJog = function(group, movement) {
