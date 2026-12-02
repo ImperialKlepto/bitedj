@@ -132,7 +132,7 @@ In der zweiten Sitzung entschieden (02.12.2026):
 |---|---|
 | PC-Test | CachyOS ist vorerst gestrichen (Marc arbeitet unter Windows). Der erste Test am Gerät ist der Pi am 04.12. Die Schritte 1 bis 4 unten gelten nur, falls der PC-Test doch noch kommt. |
 | Shift + Jog | Taktsprung wie der Skip-Modus bei Serato: immer 4 Beats, unabhängig von der Beatjump-Größe der Pads, Weiterdrehen springt Takt für Takt, das Deck läuft weiter. Ersetzt das schnelle Suchen auf Shift + Jog. |
-| Zuspieler | Marc wünscht sich das Gerät auch als Abspieler für Streaming: als Spotify-Connect-Lautsprecher, dazu YouTube und Ähnliches, am Bildschirm des Geräts bedienbar. Noch nicht eingeplant, Umsetzung offen (siehe Arbeitspaket 7). |
+| Zuspieler | Marc wünscht sich das Gerät auch als Abspieler für Streaming: als Spotify-Connect-Lautsprecher, dazu YouTube und Ähnliches, am Bildschirm des Geräts bedienbar. Nicht parallel zu vier Decks: Der Zuspieler wird auf ein Deck geschaltet („Deck 4 oder so") und läuft dann über dessen Kanalzug. Noch nicht eingeplant (siehe Arbeitspaket 7). |
 
 ## Kernel und SZ (geprüft am 02.12.2026)
 
@@ -384,6 +384,14 @@ In der zweiten Sitzung entschieden (02.12.2026):
      geteilt, mit dem Zuspieler auf einem Kanalpaar; oder der Zuspieler als
      Eingang durch ein Deck von Bite DJ (Passthrough). Hängt an der Messung
      ALSA gegen PipeWire aus Arbeitspaket 2.
+   - Zu Marcs Entscheidung „auf Deck 4 schalten" passt der dritte Weg: Die
+     Engine hat pro Deck weiter einen Eingang und `[ChannelN],passthrough`
+     (`enginedeck.cpp`, `playermanager.cpp`), der den Eingang statt des Tracks
+     auf den Deck-Ausgang legt, mit „Decks 1-4" also auf den Kanalzug des
+     Decks. Dafür fehlen: ein Eingang auf der Audio-Seite (kennt bisher keine),
+     ein Gerät, das den Ton des Systems als Eingang liefert (ALSA-Loopback
+     oder PipeWire), und eine Taste zum Umschalten. Offen: ob der Ton über
+     zwei Geräte mit getrennten Takten ohne Knackser läuft.
    - Bedienung am Gerät setzt das Display voraus (Phase 5). Bis dahin kann
      das iPad selbst abspielen und zum Pi senden.
 8. **UI für 11".** Die drei Ansichten.
