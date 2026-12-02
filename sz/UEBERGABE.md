@@ -132,6 +132,7 @@ In der zweiten Sitzung entschieden (02.12.2026):
 |---|---|
 | PC-Test | CachyOS ist vorerst gestrichen (Marc arbeitet unter Windows). Der erste Test am Gerät ist der Pi am 04.12. Die Schritte 1 bis 4 unten gelten nur, falls der PC-Test doch noch kommt. |
 | Shift + Jog | Taktsprung wie der Skip-Modus bei Serato: immer 4 Beats, unabhängig von der Beatjump-Größe der Pads, Weiterdrehen springt Takt für Takt, das Deck läuft weiter. Ersetzt das schnelle Suchen auf Shift + Jog. |
+| Zuspieler | Marc wünscht sich das Gerät auch als Abspieler für Streaming: als Spotify-Connect-Lautsprecher, dazu YouTube und Ähnliches, am Bildschirm des Geräts bedienbar. Noch nicht eingeplant, Umsetzung offen (siehe Arbeitspaket 7). |
 
 ## Kernel und SZ (geprüft am 02.12.2026)
 
@@ -366,7 +367,25 @@ In der zweiten Sitzung entschieden (02.12.2026):
    A–P und Memory Cues direkt auf Rekordbox-Hotcues und Memory Points. Am Ende
    eine Prüfsumme.
 6. **Rückweg** (`xhigh`). Cues vom CDJ-Stick ins NAS übernehmen.
-7. **Bluetooth.** PipeWire-A2DP-Senke als Aux-Eingang.
+7. **Zuspieler.** Bluetooth (PipeWire-A2DP-Senke) als Aux-Eingang; nach
+   Marcs Wunsch vom 02.12.2026 dazu Spotify Connect und Streaming wie YouTube.
+   Stand der Überlegung, nichts davon gebaut oder geprüft:
+   - Spotify-Tracks in den Decks gehen nicht: Spotify hat die
+     DJ-Integration seit September 2025 nur für rekordbox, Serato und djay
+     freigegeben, eine offene Schnittstelle für Audio gibt es nicht.
+   - Als Connect-Lautsprecher ginge es über librespot (inoffiziell, braucht
+     Premium, laut Projekt von Spotify vermutlich nicht erlaubt; Marc will es
+     trotzdem). YouTube und der Spotify-Webplayer liefen über einen Browser
+     auf dem Pi.
+   - Der eigentliche Knackpunkt ist der Tonweg: Bite DJ hält den SZ über ALSA
+     allein, und mit dem Profil „Decks 1-4" gibt es keinen Master, auf den ein
+     Aux-Kanal gemischt würde. Möglich wären: ein zweiter Tonausgang am Pi
+     (USB-Soundkarte) in einen Line-Eingang des SZ; der SZ über PipeWire
+     geteilt, mit dem Zuspieler auf einem Kanalpaar; oder der Zuspieler als
+     Eingang durch ein Deck von Bite DJ (Passthrough). Hängt an der Messung
+     ALSA gegen PipeWire aus Arbeitspaket 2.
+   - Bedienung am Gerät setzt das Display voraus (Phase 5). Bis dahin kann
+     das iPad selbst abspielen und zum Pi senden.
 8. **UI für 11".** Die drei Ansichten.
 
 ## Prüfung des Exports
