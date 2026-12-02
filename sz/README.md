@@ -6,6 +6,8 @@ Rekordbox, Library auf dem NAS, Export auf CDJ-taugliche Sticks.
 
 Konzept und Fahrplan: <https://claude.ai/artifact/S5oZnYzMczG7s5ykXaCWbH>
 
+Stand, Entscheidungen und nächste Schritte: [`UEBERGABE.md`](UEBERGABE.md)
+
 ## Branches
 
 | Branch | Inhalt |
@@ -22,7 +24,8 @@ Deckshark-Versionen ohne große Konflikte einmischen lassen.
   `Pioneer-DDJ-SZ-hwmixer-scripts.js`: unverändert übernommen aus
   [ddj-sz-linux-audio](https://github.com/hailthekid/ddj-sz-linux-audio)
   (Hanh Kieu, GPL-2.0-or-later, abgeleitet vom DDJ-SX-Mapping von DJMaxergy).
-- `sz/`: diese Anleitung und Skripte.
+- `sz/`: diese Anleitung, die Übergabe und Skripte.
+- `CLAUDE.md`: Arbeitsregeln für Claude Code.
 - `.github/workflows/sz-pi-package.yml`: baut das arm64-Paket für den Pi.
 
 ## Stand der Voraussetzungen (02.12.2026)
