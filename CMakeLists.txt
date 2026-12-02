@@ -1763,6 +1763,16 @@ if(BUILD_TESTING)
       LABELS visual TIMEOUT 120 RESOURCE_LOCK sound_device)
   endforeach()
 
+  # DDJ-SZ Standalone: Mapping-Check ohne Controller (sz/tools/mappingcheck.cpp).
+  add_executable(bitedj-sz-mappingcheck
+    sz/tools/mappingcheck.cpp
+    res/mixxx.qrc
+  )
+  set_target_properties(bitedj-sz-mappingcheck PROPERTIES AUTOMOC ON AUTORCC ON)
+  target_compile_definitions(bitedj-sz-mappingcheck PRIVATE
+    BITEDJ_SZ_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+  target_link_libraries(bitedj-sz-mappingcheck PRIVATE mixxx-lib mixxx-gitinfostore)
+
   if(BUILD_BENCH)
     # Benchmarking
     add_custom_target(mixxx-benchmark

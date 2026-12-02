@@ -18,18 +18,26 @@ Erledigt:
 Zweite Sitzung (02.12.2026, Cloud-Container ohne SZ und ohne Pi):
 
 - Taktsprung auf Shift + Jog im SZ-Mapping, siehe „Mapping".
-- Build unter Ubuntu 24.04 x86_64 begonnen (Konfiguration wie `tests.yml`),
-  Ergebnis steht noch aus. `libkeyfinder` und `libdjinterop` lädt CMake beim
-  Bauen von GitHub; ohne Netz müssen sie vorab bereitliegen.
+- Der Branch baut unter Ubuntu 24.04 x86_64 (GCC 13, Konfiguration wie
+  `tests.yml`): `mixxx`, `mixxx-test`, `bitedj-visual-test`. Das Programm
+  startet dort ohne Bildschirm, auch mit vier Decks. `libkeyfinder` und
+  `libdjinterop` lädt CMake beim Bauen von GitHub; wo das gesperrt ist, müssen
+  sie vorab bereitliegen (Hinweis dazu im `CMakeLists.txt`).
+- `SZ Pi package`: Die ersten zwei Läufe brachen nach zwei Minuten in
+  `libdjinterop` ab (GCC 14 auf arm64, `-Wstringop-overflow` in dessen
+  `date.h`, dort mit `-Werror`). Der Workflow setzt jetzt
+  `CXXFLAGS=-Wno-error=stringop-overflow`. Der Lauf danach kam über diese
+  Stelle hinaus; ob er ein Paket liefert, war beim Schreiben noch offen.
+- Mapping-Check ohne Controller (`sz/tools/`, siehe „Mapping"): Das
+  SZ-Mapping spricht in Bite DJ 1.0-6 kein unbekanntes Control an und wirft
+  keinen Skriptfehler, mit zwei und mit vier Decks.
 
-Noch nie gelaufen, also als Erstes zu prüfen:
+Noch nie gelaufen:
 
 - `sz/scripts/cachyos.sh build` wurde auf keinem Rechner ausgeführt.
-- Der Workflow `SZ Pi package` ist ungetestet. Den ersten Lauf unter Actions
-  ansehen und Fehler beheben.
-- Das Mapping ist nur statisch abgeglichen (alle Control-Namen kommen im
-  Quellcode vor). Ob Bite DJ jedes Control zur Laufzeit anlegt, zeigt erst das
-  Log.
+- Das arm64-Paket wurde noch auf keinem Pi installiert.
+- Der SZ selbst war noch nie angeschlossen: Audio, MIDI am Gerät, LEDs und
+  ob jede Taste das Richtige tut, sind ungeprüft.
 
 ## Nächste Schritte
 
@@ -161,7 +169,24 @@ In der zweiten Sitzung entschieden (02.12.2026):
   auf voller Lautstärke und Crossfader-Mitte.
 - Es nutzt unter anderem `[AutoDJ]`, `[Samplers],show_samplers`,
   `[EffectRack1],show`, `[PreviewDeck1]` und `[Library]`. Bite DJ blendet
-  AutoDJ und Playlists aus; ob diese Controls noch existieren, zeigt das Log.
+  AutoDJ und Playlists aus, die Controls gibt es aber alle noch (Mapping-Check,
+  siehe unten). Ob die Tasten dafür in Bite DJ etwas Sinnvolles tun, ist offen;
+  die AutoDJ-Tasten sind Kandidaten für eine neue Belegung.
+- Mapping-Check: `sz/tools/mappingcheck.py` startet Bite DJ ohne Bildschirm,
+  lädt das Mapping auf einen simulierten MIDI-Controller und schickt für jede
+  der 645 Eingabe-Bindungen Nachrichten hinein (1594 Stück). Ergebnis am
+  02.12.2026 mit zwei und mit vier Decks: 552 Controls angesprochen, keines
+  unbekannt, kein Skriptfehler. 11 Namen sind veraltet und laufen über Aliase
+  (`VuMeter`, `hotcue_N_enabled`, `[Samplers],show_samplers`,
+  `[EffectRack1],show`). Der Check prüft nicht, ob eine Taste das Richtige
+  tut, läuft ohne geladenen Track und nur mit der Deck-Umschaltung auf 1 | 2.
+- Das Log allein hätte fehlende Controls nicht vollständig gezeigt:
+  `engine.setValue()` und `engine.setParameter()` auf ein unbekanntes Control
+  tun stillschweigend nichts, nur lesende Zugriffe melden „Unknown control"
+  (`controllerscriptinterfacelegacy.cpp`). Der Check liest deshalb jedes
+  angesprochene Control einmal.
+- Der Upstream-Test `LegacyControllerMappingValidationTest` lädt das Mapping
+  ebenfalls fehlerfrei, ruft aber `init()` nicht auf.
 - `ControllerSettings::findBestMapping` wählt ein Mapping über die
   Geräte-ID und sonst über den Namen.
 - Für Arbeitspaket 1 fehlen: Umschalten der drei Ansichten, Memory Cues,

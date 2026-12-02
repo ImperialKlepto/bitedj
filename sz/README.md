@@ -26,8 +26,9 @@ Deckshark-Versionen ohne große Konflikte einmischen lassen.
   (Hanh Kieu, GPL-2.0-or-later, abgeleitet vom DDJ-SX-Mapping von DJMaxergy).
   Einzige Änderung daran bisher: Shift + Jogwheel springt taktweise (4 Beats)
   statt schnell zu suchen, einstellbar über `shiftJogBarJump…` oben im Skript.
-- `sz/`: diese Anleitung, die Übergabe, Skripte und Tests
-  (`sz/tests/barjump_test.js`, läuft mit Node ohne Bite DJ).
+- `sz/`: diese Anleitung, die Übergabe, Skripte, Tests und der Mapping-Check
+  (`sz/tools/`).
+- `CMakeLists.txt`: ein Ziel `bitedj-sz-mappingcheck` im Test-Teil.
 - `CLAUDE.md`: Arbeitsregeln für Claude Code.
 - `.github/workflows/sz-pi-package.yml`: baut das arm64-Paket für den Pi.
 
@@ -110,6 +111,22 @@ Die Audio-Seite von Bite DJ kennt bisher nur Master, Booth und Kopfhörer. Für
 einen ersten Lebenstest reicht Master auf den Kanälen 1–2 des SZ. Die vier
 getrennten Deck-Ausgänge, die der Hardware-Mixer des SZ braucht, kommen mit
 Arbeitspaket 2.
+
+## Mapping ohne Controller prüfen
+
+Braucht einen Build mit Tests (`-DBUILD_TESTING=ON`, wie in
+`.github/workflows/tests.yml`), aber weder SZ noch Bildschirm:
+
+```bash
+cmake --build build --target bitedj-sz-mappingcheck
+sz/tools/mappingcheck.py            # SZ-Mapping, vier Decks
+sz/tools/mappingcheck.py --decks 2
+node sz/tests/barjump_test.js res/controllers/Pioneer-DDJ-SZ-hwmixer-scripts.js
+```
+
+`mappingcheck.py` startet Bite DJ ohne Bildschirm, spielt dem SZ-Mapping jede
+Eingabe einmal vor und meldet Controls, die es in Bite DJ nicht gibt, sowie
+Skriptfehler. `barjump_test.js` prüft nur die Logik des Taktsprungs.
 
 ## Paket für den Pi
 
