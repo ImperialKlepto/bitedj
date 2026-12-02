@@ -30,6 +30,11 @@ jobs:
     env:
       CCACHE_DIR: /ccache
       DEBIAN_FRONTEND: noninteractive
+      # libdjinterop wird beim Bauen mitgebaut und setzt selbst -Werror. GCC 14
+      # auf arm64 meldet in dessen mitgeliefertem date.h -Wstringop-overflow,
+      # was den Build abbricht. CMake übernimmt CXXFLAGS auch für dieses
+      # Unterprojekt; die Warnung bleibt sichtbar, ist aber kein Fehler mehr.
+      CXXFLAGS: -Wno-error=stringop-overflow
     steps:
       - name: "Grundpakete"
         run: |
