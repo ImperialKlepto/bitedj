@@ -26,8 +26,12 @@ class SoundManager;
 // The Audio settings sub-page assigns each output bus (Master, Booth,
 // Headphones) independently to any detected device + stereo channel pair, or
 // leaves it unrouted ("None"), and picks a latency-vs-quality preset that sets
-// the sample rate and audio buffer size together (see LatencyMode). Inputs,
-// per-deck routing, and API selection are still not exposed.
+// the sample rate and audio buffer size together (see LatencyMode). Inputs
+// and API selection are still not exposed.
+//
+// DDJ-SZ Standalone: on a device with enough channels the Master row also
+// offers "Decks 1-4" (HardwareMixerProfile): the decks go out side by side
+// for a controller that mixes in hardware, and there is no Master output.
 //
 // Output routing lives entirely here: it is the sole owner of the audio
 // output config. Enabling/disabling a MIDI controller (ControllerSettings)
@@ -130,10 +134,12 @@ class AudioDeviceSettings : public QObject {
 
   private:
     // A selectable target for a bus: a device + the base channel of a stereo
-    // pair, or "None" (deviceIndex < 0).
+    // pair, or "None" (deviceIndex < 0). With decks set (Master row only) the
+    // target is the hardware-mixer profile starting at channelBase.
     struct Option {
         int deviceIndex;
         int channelBase;
+        bool decks = false;
     };
 
     void refreshDeviceList();
@@ -184,7 +190,13 @@ class AudioDeviceSettings : public QObject {
     // cycle position).
     QList<Option> buildOptions(int busIndex) const;
     int optionIndexForAssignment(
-            int busIndex, int deviceIndex, int channelBase) const;
+            int busIndex, int deviceIndex, int channelBase, bool decks) const;
+    // Channels the bus's staged assignment takes on its device: a stereo
+    // pair, or the whole hardware-mixer profile for a Master row on "Decks".
+    int busChannelCount(int busIndex) const;
+    // Decks the hardware-mixer profile routes: every deck there is, up to
+    // HardwareMixerProfile::kDeckCount.
+    int hardwareMixerDeckCount() const;
     void rebuildBusLabels();
     QString formatBusLabel(int busIndex) const;
     static AudioPathType typeForBus(int busIndex);
@@ -218,11 +230,15 @@ class AudioDeviceSettings : public QObject {
     // by cycleBus, committed to hardware only by applyBusConfig.
     int m_busDeviceIndex[BusCount];
     int m_busChannelBase[BusCount];
+    // Staged: the Master row is on the hardware-mixer profile ("Decks 1-4")
+    // rather than a stereo Master output.
+    bool m_masterDecks;
 
     // Snapshot of the live (applied) config, taken by refreshDeviceList.
     // updateDirty compares the staged state against these.
     int m_liveBusDeviceIndex[BusCount];
     int m_liveBusChannelBase[BusCount];
+    bool m_liveMasterDecks;
     int m_liveSampleRate;
 
     // Staged audio buffer size index (SoundManagerConfig::AudioBufferSizeIndex),

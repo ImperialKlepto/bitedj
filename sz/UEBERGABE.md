@@ -41,6 +41,11 @@ Zweite Sitzung (02.12.2026, Cloud-Container ohne SZ und ohne Pi):
   SZ-Mapping spricht in Bite DJ 1.0-6 kein unbekanntes Control an und wirft
   keinen Skriptfehler, mit zwei und mit vier Decks.
 
+- Vier Deck-Ausgänge (Arbeitspaket 2, erster Teil): Die Master-Zeile der
+  Audio-Seite bietet auf Geräten mit mindestens acht Kanälen „Decks 1-4" an,
+  siehe „Audio-Routing". Geprüft mit Unit-Tests und in der laufenden
+  Anwendung an einer nachgestellten Soundkarte, nicht am SZ.
+
 Noch nie gelaufen:
 
 - `sz/scripts/cachyos.sh build` wurde auf keinem Rechner ausgeführt.
@@ -241,10 +246,41 @@ In der zweiten Sitzung entschieden (02.12.2026):
   Einstellungsdialog (`DlgPrefSound`), der laut README „für Servicezwecke"
   wieder da ist.
 - Der SZ braucht vier Deck-Ausgänge (1–2, 3–4, 5–6, 7–8) und nichts auf
-  Master, Kopfhörer und Booth. Offen: ob eine von Hand geschriebene
-  Sound-Konfiguration mit Deck-Ausgängen einen Besuch der Audio-Seite
-  übersteht, und wie der Servicedialog aufgeht. Sauberer Weg: ein Profil
-  „Hardware-Mixer" als kleine Erweiterung von `AudioDeviceSettings`.
+  Master und Kopfhörer.
+- Was ein Deck-Ausgang führt (`enginemixer.cpp`, `channelmixer.cpp`): das Deck
+  nach Lautstärke-Fader, Crossfader und den Effekten des Decks, weil die
+  Engine die Decks an Ort und Stelle mischt. Das FX-Panel wirkt also auch ohne
+  Master-Ausgang, und das Mapping muss Fader und Crossfader offen halten (tut
+  es). Sampler und Preview-Deck gibt es nur auf Master und Kopfhörer; mit dem
+  Profil sind sie am SZ stumm. Offen, mit Marc zu klären: ob Sampler gebraucht
+  werden und wohin Master dann soll (zum Beispiel auf 9–10).
+- Eine von Hand geschriebene Konfiguration mit Deck-Ausgängen hätte nicht
+  gehalten: `AudioDeviceSettings::applyBusConfig` löscht bei jedem „Apply"
+  alle Ausgänge und schreibt nur Master, Booth und Kopfhörer; ohne
+  Master-Ausgang bleibt außerdem das Banner „No audio output" stehen. Start,
+  Rescan und die automatische Wiederverbindung lassen Deck-Ausgänge dagegen
+  stehen.
+- Deshalb das Profil: `src/preferences/hardwaremixerprofile.{h,cpp}` (neu)
+  und eine kleine Erweiterung von `AudioDeviceSettings`. Die Master-Zeile der
+  Audio-Seite durchläuft wie bisher „None" und die Stereo-Paare jedes Geräts
+  und danach, wenn das Gerät Platz für alle Decks hat, „Decks 1-4 — Gerät ch
+  1-8". Booth und Kopfhörer überspringen dann die Deck-Kanäle (am SZ bleibt
+  9–10). Gespeichert wird das als normale Deck-Ausgänge in `soundconfig.xml`;
+  beim Einlesen macht ein Ausgang für Deck 1 ohne Master-Ausgang die Zeile zu
+  „Decks". Die Skin ist unverändert.
+- Geprüft: `HardwareMixerProfileTest` (6 Tests) und `sz/tests/hwmixer/run.sh`,
+  das die Auswahl in der laufenden Anwendung ohne Bildschirm an einer
+  nachgestellten Soundkarte durchfährt (Zeilen, Apply mit 44,1 kHz, kein
+  Banner, Decks 1 und 4 spielen bis zum Ende). Die Karte wurde dabei mit acht
+  Kanälen geöffnet. Nicht gelungen ist ein Mitschnitt, der Deck für Deck das
+  Signal auf dem richtigen Kanalpaar zeigt: Die Messmethode im Container
+  lieferte auch für den normalen Master-Ausgang nur Stille. Offen bis zum SZ:
+  ob Ton auf den richtigen Kanalzügen ankommt, und ob die Zeile nach einem
+  Neustart wieder „Decks" zeigt (der Test startet jedes Mal mit frischem
+  Profil).
+- Am SZ muss dazu „Priority: Latency" gewählt sein (44,1 kHz). Mit „Quality"
+  (48 kHz) schlägt das Öffnen fehl und Bite DJ stellt die alte Belegung
+  wieder her (abgeleitet aus dem Code, offen am Gerät).
 - Audio läuft über PortAudio. Bite DJ ist auf ALSA direkt abgestimmt
   (Echtzeit-Scheduling, Ring mit zwei Perioden, Überwachung auf Geräteverlust).
   Code für JACK ist vorhanden. Ob der SZ über PipeWire stabil und mit niedriger
@@ -303,8 +339,9 @@ In der zweiten Sitzung entschieden (02.12.2026):
 
 1. **SZ-Mapping für Bite DJ.** Ausgangspunkt liegt im Branch. Log auswerten,
    Deck-Umschaltung klären, Ansichten umschalten, Memory Cues, Hotcues A–P.
-2. **Audio.** Vier Deck-Ausgänge auf den SZ, erst ALSA direkt, dann PipeWire.
-   Latenz und Stabilität messen.
+2. **Audio.** Vier Deck-Ausgänge auf den SZ (Profil „Decks 1-4" ist eingebaut,
+   am SZ ungeprüft), erst ALSA direkt, dann PipeWire. Latenz und Stabilität
+   messen.
 3. **NAS-Anbindung.** NFS-soft-Mount, Erkennung unter `/media`, Verhalten von
    `analysis.sqlite` (WAL) über NFS, Track-Cache über `TrackPageCache` hinaus,
    Schreibpuffer bei Verbindungsabbruch.
@@ -343,7 +380,9 @@ Backup-Stick.
 ## Offene Fragen und Risiken
 
 - Läuft der SZ über PipeWire stabil und mit niedriger Latenz?
-- Bleibt eine Sound-Konfiguration mit vier Deck-Ausgängen in Bite DJ erhalten?
+- Kommt mit dem Profil „Decks 1-4" am SZ Ton auf allen vier Kanalzügen an?
+- Werden Sampler und Preview-Deck gebraucht, die es nur auf Master und
+  Kopfhörer gibt?
 - Wird ein NFS-Mount unter `/media` wie ein Stick erkannt?
 - Wie verhält sich `analysis.sqlite` im WAL-Modus über NFS?
 - Schafft der Pi 5 vier Decks mit Waveforms, erst über VNC, später auf

@@ -28,7 +28,11 @@ Deckshark-Versionen ohne große Konflikte einmischen lassen.
   statt schnell zu suchen, einstellbar über `shiftJogBarJump…` oben im Skript.
 - `sz/`: diese Anleitung, die Übergabe, Skripte, Tests und der Mapping-Check
   (`sz/tools/`).
-- `CMakeLists.txt`: ein Ziel `bitedj-sz-mappingcheck` im Test-Teil.
+- `src/preferences/hardwaremixerprofile.{h,cpp}` und eine Erweiterung von
+  `audiodevicesettings.{h,cpp}`: Auswahl „Decks 1-4" auf der Audio-Seite für
+  Controller mit Hardware-Mixer.
+- `CMakeLists.txt`: ein Ziel `bitedj-sz-mappingcheck` im Test-Teil, dazu die
+  neue Quelldatei und ihr Unit-Test.
 - `CLAUDE.md`: Arbeitsregeln für Claude Code.
 - `.github/workflows/sz-pi-package.yml`: baut das arm64-Paket für den Pi.
 
@@ -107,10 +111,14 @@ In Settings → Devices den SZ aktivieren, als Mapping „Pioneer DDJ-SZ (hardwa
 mixer)". Das Log steht in `sz-run.log`; Zeilen mit unbekannten Controls daraus
 sind die To-do-Liste für das Mapping.
 
-Die Audio-Seite von Bite DJ kennt bisher nur Master, Booth und Kopfhörer. Für
-einen ersten Lebenstest reicht Master auf den Kanälen 1–2 des SZ. Die vier
-getrennten Deck-Ausgänge, die der Hardware-Mixer des SZ braucht, kommen mit
-Arbeitspaket 2.
+### 5. Vier Decks auf die Kanalzüge des SZ
+
+In Settings → Audio „Priority" auf „Latency" stellen (der SZ kann nur
+44,1 kHz). Dann die oberste Zeile (Master) so oft antippen, bis sie „Decks 1-4
+— … ch 1-8" zeigt; die Auswahl kommt nach den Stereo-Paaren des SZ. Mit „Apply"
+übernehmen. Jedes Deck liegt danach auf seinem Kanalzug (1–2, 3–4, 5–6, 7–8),
+einen Master-Ausgang gibt es in dieser Einstellung nicht. Sampler und
+Preview-Deck sind damit nicht zu hören.
 
 ## Mapping ohne Controller prüfen
 
@@ -127,6 +135,14 @@ node sz/tests/barjump_test.js res/controllers/Pioneer-DDJ-SZ-hwmixer-scripts.js
 `mappingcheck.py` startet Bite DJ ohne Bildschirm, spielt dem SZ-Mapping jede
 Eingabe einmal vor und meldet Controls, die es in Bite DJ nicht gibt, sowie
 Skriptfehler. `barjump_test.js` prüft nur die Logik des Taktsprungs.
+
+Die Auswahl „Decks 1-4" der Audio-Seite lässt sich genauso ohne SZ durchfahren:
+
+```bash
+cmake --build build --target bitedj-visual-test mixxx-test
+sz/tests/hwmixer/run.sh             # Bilder nach build/sz-hwmixer/
+build/mixxx-test --gtest_filter='HardwareMixerProfileTest.*'
+```
 
 ## Paket für den Pi
 

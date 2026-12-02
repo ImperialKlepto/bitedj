@@ -1,0 +1,10 @@
+# Nachgestellte Soundkarte mit vielen Kanälen für sz/tests/hwmixer/run.sh:
+# schluckt alles, was hineingeschrieben wird. Sie läuft so schnell, wie die
+# Anwendung liefert, ein Track ist darauf in unter einer Sekunde durch.
+pcm.szfake {
+    type null
+    hint {
+        show on
+        description "Fake DDJ-SZ"
+    }
+}

@@ -9,6 +9,7 @@
 #include "mixer/playermanager.h"
 #include "moc_audiodevicesettings.cpp"
 #include "notifications/notifications.h"
+#include "preferences/hardwaremixerprofile.h"
 #include "soundio/sounddevice.h"
 #include "soundio/soundmanager.h"
 #include "soundio/soundmanagerconfig.h"
@@ -44,6 +45,8 @@ AudioDeviceSettings::AudioDeviceSettings(UserSettingsPointer pConfig,
         std::shared_ptr<SoundManager> pSoundManager)
         : m_pConfig(pConfig),
           m_pSoundManager(std::move(pSoundManager)),
+          m_masterDecks(false),
+          m_liveMasterDecks(false),
           m_liveSampleRate(kFallbackSampleRate),
           m_bufferSizeIndex(kQualityBufferSizeIndex),
           m_liveBufferSizeIndex(kQualityBufferSizeIndex),
@@ -204,37 +207,63 @@ QList<AudioDeviceSettings::Option> AudioDeviceSettings::buildOptions(
         int busIndex) const {
     QList<Option> options;
     options.append(Option{-1, 0}); // None is always first
+    // Skip channels another bus already holds (pending state counts:
+    // m_busDeviceIndex reflects un-applied cycling too) so the user can't
+    // route two buses onto the same physical output.
+    const auto takenByOtherBus = [this, busIndex](int device, int base, int count) {
+        for (int b = 0; b < BusCount; ++b) {
+            if (b != busIndex && m_busDeviceIndex[b] == device &&
+                    HardwareMixerProfile::overlaps(base,
+                            count,
+                            m_busChannelBase[b],
+                            busChannelCount(b))) {
+                return true;
+            }
+        }
+        return false;
+    };
+    const int deckCount = hardwareMixerDeckCount();
     for (int d = 0; d < m_deviceIds.size(); ++d) {
         const int channels = m_deviceOutputChannels.at(d);
         for (int base = 0; base + 2 <= channels; base += 2) {
-            // Skip pairs another bus already holds (pending state counts:
-            // m_busDeviceIndex reflects un-applied cycling too) so the user
-            // can't route two buses onto the same physical output.
-            bool takenByOtherBus = false;
-            for (int b = 0; b < BusCount; ++b) {
-                if (b != busIndex && m_busDeviceIndex[b] == d &&
-                        m_busChannelBase[b] == base) {
-                    takenByOtherBus = true;
-                    break;
-                }
-            }
-            if (!takenByOtherBus) {
+            if (!takenByOtherBus(d, base, 2)) {
                 options.append(Option{d, base});
             }
+        }
+        // DDJ-SZ Standalone: after a device's stereo pairs the Master row
+        // offers the hardware-mixer profile on its first channels, if the
+        // device has room for every deck.
+        if (busIndex == BusMaster &&
+                HardwareMixerProfile::fits(channels, 0, deckCount) &&
+                !takenByOtherBus(d, 0, HardwareMixerProfile::channelsFor(deckCount))) {
+            options.append(Option{d, 0, true});
         }
     }
     return options;
 }
 
+int AudioDeviceSettings::busChannelCount(int busIndex) const {
+    if (busIndex == BusMaster && m_masterDecks) {
+        return HardwareMixerProfile::channelsFor(hardwareMixerDeckCount());
+    }
+    return 2;
+}
+
+int AudioDeviceSettings::hardwareMixerDeckCount() const {
+    const int decks = m_pNumDecks ? static_cast<int>(m_pNumDecks->get()) : 0;
+    return qBound(0, decks, HardwareMixerProfile::kDeckCount);
+}
+
 int AudioDeviceSettings::optionIndexForAssignment(
-        int busIndex, int deviceIndex, int channelBase) const {
+        int busIndex, int deviceIndex, int channelBase, bool decks) const {
     if (deviceIndex < 0) {
         return 0; // None
     }
     const QList<Option> options = buildOptions(busIndex);
     for (int i = 0; i < options.size(); ++i) {
         if (options.at(i).deviceIndex == deviceIndex &&
-                options.at(i).channelBase == channelBase) {
+                options.at(i).channelBase == channelBase &&
+                options.at(i).decks == decks) {
             return i;
         }
     }
@@ -250,10 +279,15 @@ void AudioDeviceSettings::cycleBus(int busIndex) {
         return;
     }
     const int current = optionIndexForAssignment(busIndex,
-            m_busDeviceIndex[busIndex], m_busChannelBase[busIndex]);
+            m_busDeviceIndex[busIndex],
+            m_busChannelBase[busIndex],
+            busIndex == BusMaster && m_masterDecks);
     const Option& next = options.at((current + 1) % options.size());
     m_busDeviceIndex[busIndex] = next.deviceIndex;
     m_busChannelBase[busIndex] = next.channelBase;
+    if (busIndex == BusMaster) {
+        m_masterDecks = next.decks;
+    }
 
     // Staged only: the row label updates immediately, [AudioDevices],dirty
     // swaps the skin's Rescan button for Apply/Cancel, and nothing touches
@@ -433,6 +467,9 @@ void AudioDeviceSettings::updateDirty() {
             dirty = true;
             break;
         }
+    }
+    if (m_masterDecks != m_liveMasterDecks) {
+        dirty = true;
     }
     if (static_cast<int>(m_pCoSampleRate->get()) != m_liveSampleRate ||
             m_bufferSizeIndex != m_liveBufferSizeIndex) {
@@ -712,12 +749,29 @@ void AudioDeviceSettings::refreshDeviceList() {
         m_busDeviceIndex[b] = -1;
         m_busChannelBase[b] = 0;
     }
+    m_masterDecks = false;
     const auto outputs = m_pSoundManager->getConfig().getOutputs();
+    // A Master output decides the Master row; without one, deck 1's output
+    // puts the row on the hardware-mixer profile. Two passes, because the
+    // hash has no order.
+    bool haveMain = false;
+    for (auto it = outputs.constBegin(); it != outputs.constEnd(); ++it) {
+        if (it.value().getType() == AudioPathType::Main) {
+            haveMain = true;
+        }
+    }
     for (auto it = outputs.constBegin(); it != outputs.constEnd(); ++it) {
         int bus = -1;
         switch (it.value().getType()) {
         case AudioPathType::Main:
             bus = BusMaster;
+            break;
+        case AudioPathType::Deck:
+            if (haveMain || !HardwareMixerProfile::isFirstDeckOutput(it.value())) {
+                continue;
+            }
+            bus = BusMaster;
+            m_masterDecks = true;
             break;
         case AudioPathType::Booth:
             bus = BusBooth;
@@ -747,6 +801,7 @@ void AudioDeviceSettings::refreshDeviceList() {
         m_liveBusDeviceIndex[b] = m_busDeviceIndex[b];
         m_liveBusChannelBase[b] = m_busChannelBase[b];
     }
+    m_liveMasterDecks = m_masterDecks;
     m_pCoSampleRate->forceSet(static_cast<double>(m_liveSampleRate));
     updateLatencyMode();
 
@@ -771,6 +826,14 @@ void AudioDeviceSettings::applyBusConfig() {
     for (int b = 0; b < BusCount; ++b) {
         const int devIdx = m_busDeviceIndex[b];
         if (devIdx < 0 || devIdx >= m_deviceIds.size()) {
+            continue;
+        }
+        if (b == BusMaster && m_masterDecks) {
+            const QList<AudioOutput> deckOutputs = HardwareMixerProfile::deckOutputs(
+                    m_busChannelBase[b], hardwareMixerDeckCount());
+            for (const AudioOutput& output : deckOutputs) {
+                config.addOutput(m_deviceIds.at(devIdx), output);
+            }
             continue;
         }
         config.addOutput(m_deviceIds.at(devIdx),
@@ -829,6 +892,14 @@ QString AudioDeviceSettings::formatBusLabel(int busIndex) const {
         return tr("%1 — None").arg(name);
     }
     const int base = m_busChannelBase[busIndex];
+    if (busIndex == BusMaster && m_masterDecks) {
+        const int deckCount = hardwareMixerDeckCount();
+        return tr("Decks 1-%1 — %2 ch %3-%4")
+                .arg(deckCount)
+                .arg(m_deviceNames.at(devIdx))
+                .arg(base + 1)
+                .arg(base + HardwareMixerProfile::channelsFor(deckCount));
+    }
     return tr("%1 — %2 ch %3-%4")
             .arg(name, m_deviceNames.at(devIdx))
             .arg(base + 1)

@@ -1,0 +1,352 @@
+{
+ "description": "DDJ-SZ Standalone: the Master row of Settings -> Audio offers 'Decks 1-4' on a device with at least eight channels. Staged, the row reads 'Decks 1-4 - szfake ch 1-8' and Booth's next option is ch 9-10, past the deck channels. Applied with the Latency preset the rows stay as they are, the notification reads 'Audio outputs updated' and there is no 'No audio output' banner; decks 1 and 4 then play to their end.",
+ "size": [
+  800,
+  480
+ ],
+ "config": {
+  "[BiteDJ],four_decks": "1"
+ },
+ "steps": [
+  {
+   "set": "[Tab],settings",
+   "value": 1
+  },
+  {
+   "wait": 2000
+  },
+  {
+   "set": "[SettingsTab],audio",
+   "value": 1
+  },
+  {
+   "wait": 500
+  },
+  {
+   "snapshot": "1_start"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Master"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "snapshot": "2_decks_staged"
+  },
+  {
+   "click": "AudioDeviceRow",
+   "text": "Booth"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "snapshot": "3_booth_skips_deck_channels"
+  },
+  {
+   "set": "[AudioDevices],latency_mode",
+   "value": 1
+  },
+  {
+   "set": "[AudioDevices],apply",
+   "value": 1
+  },
+  {
+   "wait": 9000
+  },
+  {
+   "snapshot": "4_applied"
+  },
+  {
+   "load": "../../../src/test/sine-30.wav",
+   "group": "[Channel1]"
+  },
+  {
+   "waitFor": "[Channel1],track_loaded",
+   "value": 1
+  },
+  {
+   "load": "../../../src/test/sine-30.wav",
+   "group": "[Channel4]"
+  },
+  {
+   "waitFor": "[Channel4],track_loaded",
+   "value": 1
+  },
+  {
+   "waitForAnalysis": true
+  },
+  {
+   "set": "[Tab],overview",
+   "value": 1
+  },
+  {
+   "set": "[Channel1],play",
+   "value": 1
+  },
+  {
+   "set": "[Channel4],play",
+   "value": 1
+  },
+  {
+   "wait": 4000
+  },
+  {
+   "snapshot": "5_decks_1_and_4_played"
+  }
+ ]
+}

@@ -463,6 +463,7 @@ add_library(mixxx-lib STATIC EXCLUDE_FROM_ALL
   src/coreservices.cpp
   src/notifications/notifications.cpp
   src/preferences/audiodevicesettings.cpp
+  src/preferences/hardwaremixerprofile.cpp
   src/preferences/controllersettings.cpp
   src/database/mixxxdb.cpp
   src/database/schemamanager.cpp
@@ -1642,6 +1643,7 @@ if(BUILD_TESTING)
     src/test/harmonicmatch_test.cpp
     src/test/crossfaderassignlock_test.cpp
     src/test/decklayer_test.cpp
+    src/test/hardwaremixerprofile_test.cpp
     src/test/decksideorder_test.cpp
     src/test/levelspersistence_test.cpp
     src/test/recordbypassesmastereq_test.cpp

@@ -106,8 +106,7 @@ void say(const QString& line) {
 }
 
 QString hex(unsigned char value) {
-    return QStringLiteral("0x%1").arg(value, 2, 16, QLatin1Char('0')).toUpper().replace(
-            QLatin1Char('X'), QLatin1Char('x'));
+    return QStringLiteral("0x%1").arg(value, 2, 16, QLatin1Char('0')).toUpper().replace(QLatin1Char('X'), QLatin1Char('x'));
 }
 
 /// Die Werte, mit denen eine Bindung ausprobiert wird: Tasten gedrückt und
