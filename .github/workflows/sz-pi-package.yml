@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow
+
+# DDJ-SZ Standalone: baut ein arm64-.deb für den Raspberry Pi 5.
+# Raspberry Pi OS (64-bit, "trixie") ist binärkompatibel zu Debian trixie arm64,
+# deshalb wird nativ in einem Debian-trixie-Container auf einem arm64-Runner
+# gebaut. Eine Cross-Toolchain auf dem eigenen Rechner ist damit nicht nötig.
+
+name: SZ Pi package
+
+on:
+  push:
+    branches:
+      - sz
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deb-arm64:
+    name: arm64 .deb (Debian trixie)
+    runs-on: ubuntu-24.04-arm
+    container: debian:trixie
+    # Ein Build ohne ccache dauert auf den Upstream-Runnern rund eine Stunde.
+    timeout-minutes: 180
+    env:
+      CCACHE_DIR: /ccache
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: "Grundpakete"
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates ccache file git ninja-build sudo
+
+      - name: "Check out repository"
+        uses: actions/checkout@v4
+        with:
+          # Für `git describe` (Versionsinfo im Programm).
+          fetch-depth: 0
+
+      - name: "Git: Arbeitsverzeichnis im Container erlauben"
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: "Build-Abhängigkeiten"
+        # `< /dev/null`, damit die Rückfrage zu fonts-ubuntu nicht blockiert.
+        run: tools/debian_buildenv.sh setup < /dev/null
+
+      - name: "ccache aus dem GitHub-Cache"
+        uses: actions/cache@v4
+        with:
+          path: /ccache
+          key: sz-trixie-arm64-${{ github.ref }}-${{ github.run_number }}
+          restore-keys: |
+            sz-trixie-arm64-${{ github.ref }}
+            sz-trixie-arm64
+
+      - name: "ccache einrichten"
+        run: |
+          ccache --zero-stats
+          ccache --max-size=2G
+
+      - name: "Konfigurieren"
+        run: >-
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_INSTALL_PREFIX=/usr
+          -DBUILD_TESTING=OFF
+          -DBUILD_BENCH=OFF
+          -DWARNINGS_FATAL=OFF
+          -DDEBUG_ASSERTIONS_FATAL=OFF
+          -DDOWNLOAD_MANUAL=OFF
+          -L
+
+      - name: "Bauen"
+        run: cmake --build build
+        env:
+          # GitHub komprimiert Caches selbst.
+          CCACHE_NOCOMPRESS: true
+
+      - name: "ccache-Statistik"
+        run: ccache --show-stats
+
+      - name: "Paket bauen"
+        run: |
+          cpack -G DEB
+          ls -l ./*.deb
+          for f in ./*.deb; do dpkg-deb --info "$f"; done
+        working-directory: build
+
+      - name: "Paket hochladen"
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitedj-sz-arm64-deb
+          path: build/*.deb
+          if-no-files-found: error
