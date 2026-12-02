@@ -46,6 +46,10 @@ Zweite Sitzung (02.12.2026, Cloud-Container ohne SZ und ohne Pi):
   siehe „Audio-Routing". Geprüft mit Unit-Tests und in der laufenden
   Anwendung an einer nachgestellten Soundkarte, nicht am SZ.
 
+- `sz/scripts/pi.sh` für den Pi (Treiber, Paket, Check, Start). Im Container
+  nur so weit probiert, wie es ohne Pi geht: `install` mit einem
+  x86_64-Paket im `.zip`, die Abbruchpfade von `driver` und `run`.
+
 Noch nie gelaufen:
 
 - `sz/scripts/cachyos.sh build` wurde auf keinem Rechner ausgeführt.
@@ -74,9 +78,12 @@ sinngemäß auf dem Pi.
    mit ALSA direkt, dann PipeWire dagegen messen.
 6. **CI:** erledigt, das arm64-Paket baut (siehe „Wo wir stehen").
 7. **Pi (kommt Freitag, 04.12.):** Raspberry Pi OS 64-bit mit Desktop, SSH,
-   5-GHz-WLAN, Hostname, wayvnc. Dann `install.sh` aus ddj-sz-linux-audio, das
-   `.deb` aus der CI, Rekordbox-Stick in einen blauen USB-3-Port, Bedienung per
-   VNC vom iPad. Das NAS bleibt außen vor.
+   5-GHz-WLAN, Hostname, wayvnc. Dann `sz/scripts/pi.sh driver` (ruft
+   `install.sh` aus ddj-sz-linux-audio), `pi.sh install` mit dem Paket aus der
+   CI, `pi.sh check`, `pi.sh run`; Ablauf in `sz/README.md` unter „Auf dem
+   Raspberry Pi 5". In Bite DJ das Mapping wählen, „Priority: Latency" und
+   die Master-Zeile auf „Decks 1-4". Rekordbox-Stick in einen blauen
+   USB-3-Port, Bedienung per VNC vom iPad. Das NAS bleibt außen vor.
 
 ## Ziel
 
@@ -153,8 +160,11 @@ In der zweiten Sitzung entschieden (02.12.2026):
 - Mixxx 2.5.6 plus der 2.5-Zweig bis zum kommenden 2.5.7. Nur Linux, nur die
   Skin `res/skins/BiteDJ`, QML entfernt.
 - CMake-Projekt und Binärdatei heißen `mixxx`. `MIXXX_SETTINGS_PATH` ist im
-  `CMakeLists.txt` `.mixxx/`, das README nennt `~/.bitedj`. Beim ersten Start
-  nachsehen, wo die Einstellungen wirklich landen (offen).
+  `CMakeLists.txt` `.mixxx/`, das README nennt `~/.bitedj`. Das installierte
+  x86_64-Paket sucht beim Start `~/.mixxx/mixxx.cfg`; die Einstellungen liegen
+  also unter `~/.mixxx/`. Ohne grafische Sitzung bricht selbst
+  `mixxx --version` ab (Qt findet keine Plattform), mit
+  `QT_QPA_PLATFORM=offscreen` läuft es.
 - `tools/arch_buildenv.sh` listet die Arch-Pakete (ruft `yay`),
   `tools/debian_buildenv.sh` die für Debian. Das im README erwähnte
   aarch64-Cross-Build-Skript liegt nicht im Repo.
@@ -278,6 +288,10 @@ In der zweiten Sitzung entschieden (02.12.2026):
   ob Ton auf den richtigen Kanalzügen ankommt, und ob die Zeile nach einem
   Neustart wieder „Decks" zeigt (der Test startet jedes Mal mit frischem
   Profil).
+- Das Projekt ddj-sz-linux-audio beschreibt dieselbe Belegung für Mixxx: vier
+  Deck-Ausgänge, nichts auf Main, Kopfhörer und Booth, dazu als Eingang
+  „Microphone 1" auf 9–10 (nur für Aufnahmen nötig; Eingänge kennt die
+  Audio-Seite von Bite DJ nicht, offen).
 - Am SZ muss dazu „Priority: Latency" gewählt sein (44,1 kHz). Mit „Quality"
   (48 kHz) schlägt das Öffnen fehl und Bite DJ stellt die alte Belegung
   wieder her (abgeleitet aus dem Code, offen am Gerät).

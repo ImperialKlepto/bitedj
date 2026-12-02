@@ -120,6 +120,35 @@ In Settings → Audio „Priority" auf „Latency" stellen (der SZ kann nur
 einen Master-Ausgang gibt es in dieser Einstellung nicht. Sampler und
 Preview-Deck sind damit nicht zu hören.
 
+## Auf dem Raspberry Pi 5
+
+Stand 02.12.2026: vorbereitet, auf keinem Pi gelaufen.
+
+Voraussetzung ist Raspberry Pi OS 64-bit mit Desktop, SSH und wayvnc. Im
+Terminal auf dem Pi:
+
+```bash
+git clone --depth 1 -b sz https://github.com/ImperialKlepto/bitedj.git
+cd bitedj
+sz/scripts/pi.sh driver     # SZ-Treiber bauen, fragt vor dem Eingriff nach
+sz/scripts/pi.sh install ~/Downloads/bitedj-sz-arm64-deb.zip
+sz/scripts/pi.sh check      # mit angeschlossenem SZ, Bericht in sz-check.txt
+sz/scripts/pi.sh run        # im Terminal auf dem Desktop (über VNC)
+```
+
+- **Paket:** auf GitHub unter Actions → „SZ Pi package" → neuester grüner Lauf
+  → Artifacts → `bitedj-sz-arm64-deb` herunterladen (dafür muss man bei GitHub
+  angemeldet sein, zum Beispiel im Browser auf dem Pi). `install` nimmt das
+  `.zip` oder das `.deb` darin.
+- **Treiber:** `driver` holt
+  [ddj-sz-linux-audio](https://github.com/hailthekid/ddj-sz-linux-audio) und
+  startet dessen `install.sh`, das das Modul `snd-usb-audio` des laufenden
+  Kernels mit dem SZ-Patch neu baut und ersetzt. Nach jedem Kernel-Update
+  wiederholen.
+- **Danach** in Bite DJ wie am PC: Mapping „Pioneer DDJ-SZ (hardware mixer)"
+  wählen (Schritt 4 oben) und die vier Decks auf die Kanalzüge legen
+  (Schritt 5).
+
 ## Mapping ohne Controller prüfen
 
 Braucht einen Build mit Tests (`-DBUILD_TESTING=ON`, wie in

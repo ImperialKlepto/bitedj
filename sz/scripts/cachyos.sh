@@ -61,7 +61,7 @@ cmd_check() {
         if [ "$(modinfo snd_usb_audio 2>/dev/null | grep -ci 'v08E4p0191')" -gt 0 ]; then
             echo "ja (Quirk im Modul vorhanden)"
         else
-            echo "NEIN - dieser Kernel hat den SZ-Quirk nicht (erst ab Linux 7.4)"
+            echo "NEIN - dieser Kernel hat den SZ-Quirk nicht (erst ab Linux 7.4; auf dem Pi: sz/scripts/pi.sh driver)"
         fi
         echo
         echo "## USB"
